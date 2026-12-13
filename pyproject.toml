@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mhc-ddim"
+version = "0.2.11"
+description = "DDIM and DDPM implementations with Manifold-Constrained Hyper-Connections (mHC)"
+readme = "README.md"
+requires-python = ">=3.9"
+
+authors = [
+    { name = "Yasin Ansari", email = "yasinansari.work@gmail.com" }
+]
+
+license = { text = "MIT" }
+
+keywords = [
+    "diffusion",
+    "ddpm",
+    "ddim",
+    "mHC",
+    "manifold-constrained hyper-connections",
+    "pytorch",
+    "mnist",
+    "deep-learning",
+    "generative-models"
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "torch",
+    "numpy",
+    "matplotlib",
+    "tqdm",
+]
+
+[project.urls]
+Homepage = "https://github.com/TryingManV2/mHC-DDPM-Pytorch"
+Repository = "https://github.com/TryingManV2/mHC-DDPM-Pytorch"
+Issues = "https://github.com/TryingManV2/mHC-DDPM-Pytorch/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
