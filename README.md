@@ -2,6 +2,38 @@
 
 **Manifold Constrained Hyper Connections for Denoising Diffusion Probabilistic Models**
 
+---
+
+## ⚠️ Important Note
+
+**Almost all credit goes to:**
+
+- **OpenAI** for the [guided-diffusion](https://github.com/openai/guided-diffusion) repo
+- **DeepSeek chatbot** and **GPT chat** for assistance throughout the development
+- **Google** — a big thanks for the free T4 GPU on Colab (this project would not exist without it)
+
+**About this project:**
+
+I first started this as an idea and a paper I wanted to write, but I'm working alone with almost no compute (only Colab) and only free chatbots so I am very tired. This project — and especially its diagnostics — took a huge amount of time, so I'm abandoning it here. I'd be very happy to see someone take it further and improve on it(It may contains bugs and a lots of work can be done on the mHC part).
+
+**Released artifacts:**
+
+- Published as a Python library: **`mhc-ddim 0.2.11`**
+- A quick-run notebook is included in the `runs/` folder alongside the `.pt` checkpoint and other files
+- ⚠️ **Note:** The library was updated and published as `0.2.11`, but the notebook still uses `0.2.10` so you can update the version in the notebook and run it again.
+
+**Suggestions for further improvement:**
+
+- Train for more steps
+- Set `lr_warmup_steps` to 150 or 200
+- Set `lr` to `2e-4`
+- Set `lr_schedule` to `"constant"`
+- ...and experiment from there
+
+**Have fun!** 🎉
+
+---
+
 A research-oriented fork of OpenAI's [guided-diffusion](https://github.com/openai/guided-diffusion) that augments the standard U-Net with **Manifold Constrained Hyper Connections (mHC)** — a Sinkhorn-regularized parallel-stream coupling mechanism designed to preserve the local isometry of the activation manifold across the entire denoising trajectory (`t = T → t = 0`).
 
 The repo also ships a full diagnostics stack for measuring, comparing, and sweeping this property.
@@ -10,6 +42,7 @@ The repo also ships a full diagnostics stack for measuring, comparing, and sweep
 
 ## Table of Contents
 
+- [Important Note](#️-important-note)
 - [Overview](#overview)
 - [Key Ideas](#key-ideas)
 - [Installation](#installation)
@@ -68,6 +101,12 @@ pip install pandas matplotlib numpy tqdm blobfile mpi4py
 
 > **Note:** `mpi4py` and `blobfile` are only required for distributed training and remote checkpoint loading respectively. All single-GPU workflows run without them if `dist_util.py` is not imported.
 
+Alternatively, install the published package directly:
+
+```bash
+pip install mhc-ddim==0.2.11
+```
+
 ---
 
 ## Repository Layout
@@ -93,7 +132,9 @@ pip install pandas matplotlib numpy tqdm blobfile mpi4py
 ├── dist_util.py            # MPI/torch.distributed setup
 ├── fp16_util.py            # master-parameter fp16 utilities
 ├── logger.py               # OpenAI-baselines logger (stdout/log/csv/json/tb)
-└── matplotlib_utils.py     # plotting helpers
+├── matplotlib_utils.py     # plotting helpers
+│
+└── runs/                   # quick-run notebook + .pt checkpoint + artifacts
 ```
 
 ---
@@ -116,12 +157,14 @@ mpiexec -n 8 python -m train \
     --sinkhorn_temp 1.0 \
     --diffusion_steps 1000 \
     --noise_schedule cosine \
-    --lr 1e-4 \
+    --lr 2e-4 \
+    --lr_schedule constant \
+    --lr_warmup_steps 200 \
     --batch_size 128 \
     --save_dir ./runs/mhc_s4
 ```
 
-Drop `--use_mhc` to train a standard baseline with an identical geometry.
+> The `--lr 2e-4 --lr_schedule constant --lr_warmup_steps 200` combination is the recommended starting point (see the [Important Note](#️-important-note)). Drop `--use_mhc` to train a standard baseline with an identical geometry.
 
 ### Sampling
 
@@ -345,7 +388,7 @@ plot_training_curves(
 
 This codebase is a derivative of **[openai/guided-diffusion](https://github.com/openai/guided-diffusion)** (Ho et al., *Classifier-Free Diffusion Guidance*, 2022), which itself builds on **[hojonathanho/diffusion](https://github.com/hojonathanho/diffusion)** (Ho et al., *Denoising Diffusion Probabilistic Models*, 2020). `logger.py` is inherited from **[openai/baselines](https://github.com/openai/baselines)**.
 
-The mHC architecture, the `collect_stats` / `compare_stats` / `diagnostics` / `ablation` modules, and the `CFGModelWrapper` refactor are additions on top of that foundation.
+The mHC architecture, the `collect_stats` / `compare_stats` / `diagnostics` / `ablation` modules, and the `CFGModelWrapper` refactor are additions on top of that foundation. Huge thanks also to **DeepSeek** and **GPT** chatbots for development assistance, and to **Google** for free Colab T4 GPUs — without which this project would not exist.
 
 ---
 
